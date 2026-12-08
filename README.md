@@ -3,6 +3,16 @@
 Regresión lineal por descenso de gradiente de lote completo, implementada con compute
 shaders WGSL y comparada contra TensorFlow.js (WebGPU y WebGL) y PyTorch (CPU y CUDA).
 
+Proyecto final de la Maestría en Inteligencia Artificial del Instituto Tecnológico de
+Gustavo A. Madero (ITGAM, TecNM). Autores: Achtli Paola Rocha Ríos y Jorge Ivan
+Rivalcoba Rivas.
+
+📄 **Artículo (formato Springer LNCS):**
+[PDF en español](paper/es/articulo_lncs_es.pdf) ·
+[PDF en inglés](paper/en/article_lncs_en.pdf) ·
+[fuente Typst en español](paper/es/articulo_lncs_es.typ) ·
+[fuente Typst en inglés](paper/en/article_lncs_en.typ). Detalles en [Artículo](#artículo).
+
 ## Inicio rápido (interfaz web)
 
 Necesitas Python 3, Chrome o Edge actualizado y una GPU. No hay que instalar paquetes.
@@ -142,6 +152,49 @@ Si tu usuario de Linux no es el 1000, antepón `env UID=$(id -u) GID=$(id -g)`.
 - La resolución del reloj del navegador está limitada; usa suficientes épocas.
 - Con la pestaña en segundo plano los tiempos se alteran.
 
+## Artículo
+
+La carpeta `paper/` contiene el artículo que documenta el método y los resultados, en formato
+Springer LNCS y escrito en [Typst](https://typst.app):
+
+| Versión | Fuente | PDF |
+|---|---|---|
+| Español (resumen en inglés) | `paper/es/articulo_lncs_es.typ` | `paper/es/articulo_lncs_es.pdf` |
+| Inglés | `paper/en/article_lncs_en.typ` | `paper/en/article_lncs_en.pdf` |
+
+Para compilarlo, sube el `.typ` y su carpeta `figures/` a typst.app, o con la CLI de Typst:
+
+```bash
+typst compile paper/es/articulo_lncs_es.typ
+typst compile paper/en/article_lncs_en.typ
+```
+
+Todas las cifras del artículo salen de los JSON de `resultados/` y de las tablas de
+`resultados/graficas/` (`python -m regresion.graficas resultados/*.json`).
+
+### Resultados principales
+
+Medidos en una laptop con Intel Core i5-13420H, GPU integrada Intel (Xe-LP) y 32 GB de RAM,
+con 300 épocas, learning rate 0.03 y workgroup de 256. Tiempo por época en ms:
+
+| N = 10⁶ | WGSL (propuesta) | TF.js WebGPU | TF.js WebGL | PyTorch CPU |
+|---|---|---|---|---|
+| D = 10 | 7.30 | 24.91 | 27.37 | 3.49 |
+| D = 100 | 107.8 | 155.4 | falló (contexto perdido) | 24.09 |
+
+- La implementación WGSL fue más rápida que TensorFlow.js WebGPU en 15 de 16 configuraciones
+  sintéticas (hasta 19.4×) y que TensorFlow.js WebGL en todas las que este completó (hasta 31×).
+- PyTorch en CPU (8 hilos) fue más rápido para D ≥ 10; WGSL solo lo supera con D = 2 y
+  N grande (1.73× con N = 10⁶). La causa principal es el patrón de acceso a memoria del shader
+  (≈7 GB/s efectivos frente a ≈33 GB/s del CPU sobre la misma RAM).
+- El MSE de prueba es idéntico en las cuatro implementaciones (diferencia relativa máxima 3.6·10⁻⁸).
+
+### Cómo citar
+
+> Rocha Ríos, A.P., Rivalcoba Rivas, J.I.: Regresión lineal vectorizada en WebGPU:
+> implementación en WGSL y evaluación de rendimiento frente a TensorFlow.js y PyTorch.
+> ITGAM, TecNM (2026). https://github.com/PaolaRocha/webgpu-linear-regression
+
 ## Estructura
 
 ```
@@ -151,5 +204,6 @@ regresion/   CLI, baseline PyTorch y gráficas
 datasets/    CSV de entrenamiento y prueba
 scripts/     servidor local y exportación desde Colab
 tests/       python -m unittest discover tests   (necesita GPU)
-resultados/  salidas (no se versionan)
+resultados/  JSON de las corridas y tablas/gráficas (resultados/graficas/)
+paper/       artículo LNCS en español (es/) e inglés (en/), fuentes Typst y PDF
 ```

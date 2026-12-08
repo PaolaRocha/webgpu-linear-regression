@@ -5,7 +5,10 @@ import time
 from pathlib import Path
 
 import numpy as np
-import wgpu
+try:
+    import wgpu
+except ImportError:  # el baseline de PyTorch no necesita wgpu-py
+    wgpu = None
 
 SHADERS = Path(__file__).resolve().parent.parent / "shaders"
 # Trabajo máximo (filas x parámetros) por envío, para no disparar el watchdog de la GPU.
